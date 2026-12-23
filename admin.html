@@ -1,0 +1,518 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel | Global AI Creator</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5fb;color:#172033}
+header{background:#111827;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header h2{margin:0;font-size:21px}
+header span{color:#a5b4fc}
+.header-right{display:flex;align-items:center;gap:15px}
+.logout-btn{background:#dc2626;color:white;padding:10px 17px;border-radius:8px;font-weight:bold}
+.container{max-width:1350px;margin:35px auto;padding:0 18px}
+.top,.users-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:18px}
+.top h1{margin:0;font-size:27px}
+button{background:#4f46e5;color:white;border:0;padding:11px 16px;border-radius:8px;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.card,.section{background:white;padding:20px;border-radius:13px;border:1px solid #e5e7eb;box-shadow:0 3px 14px #00000008}
+.card p{color:#64748b;margin:0 0 12px;font-size:14px}
+.card h2{margin:0;font-size:29px}
+.status{margin-top:18px;padding:14px;background:white;border-radius:9px;color:#64748b;font-size:14px}
+.error{color:#dc2626}
+.section{margin-top:28px}
+.users-heading h2{margin:0}
+input,select{padding:11px;border:1px solid #cbd5e1;border-radius:8px;max-width:100%;background:white}
+#searchInput{width:350px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:1100px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #e5e7eb;font-size:13px;vertical-align:middle}
+th{background:#f8fafc;color:#475569}
+.tag,.activity-event{display:inline-block;padding:6px 10px;border-radius:20px;background:#eef2ff;color:#4338ca;font-size:12px;white-space:nowrap}
+.active{background:#dcfce7;color:#15803d}
+.expired,.suspended{background:#fee2e2;color:#b91c1c}
+.reason-input{width:155px;margin-bottom:6px}
+.downgrade-btn{background:#dc2626;padding:8px 10px;font-size:12px}
+.details-btn{background:#0f766e;padding:8px 11px;font-size:12px}
+.suspend-btn{background:#b91c1c;padding:8px 10px;font-size:12px}
+.activate-btn{background:#15803d;padding:8px 10px;font-size:12px}
+.activity-details{max-width:280px;overflow-wrap:anywhere;color:#475569}
+.analytics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.analytics-card{background:white;padding:20px;border:1px solid #e5e7eb;border-radius:13px}
+.analytics-card p{color:#64748b;font-size:14px;margin:0 0 12px}
+.analytics-card h2{font-size:28px;margin:0}
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:20px}
+.chart-box{background:white;border:1px solid #e5e7eb;border-radius:13px;padding:20px;min-width:0}
+.chart-box h3{margin:0 0 18px;font-size:17px}
+canvas{width:100%;height:260px;display:block}
+.tool-list{display:grid;gap:13px}
+.tool-row{display:grid;grid-template-columns:minmax(100px,1fr) 2fr 45px;gap:10px;align-items:center;font-size:13px}
+.tool-track{height:10px;background:#e5e7eb;border-radius:20px;overflow:hidden}
+.tool-fill{height:100%;background:#4f46e5;border-radius:20px}
+.payment-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0}
+.payment-filters input,.payment-filters select{width:100%}
+.payment-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:15px 0}
+.payment-summary div{background:#f8fafc;padding:16px;border-radius:10px;border:1px solid #e5e7eb}
+.payment-summary p{margin:0 0 8px;color:#64748b;font-size:13px}
+.payment-summary h3{margin:0;font-size:23px}
+.reset-btn{background:#475569}
+footer{text-align:center;padding:25px;color:#64748b;font-size:13px}
+@media(max-width:500px){.top h1{font-size:22px}.section{padding:13px}.chart-box{padding:13px}}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>Global <span>AI Creator</span></h2>
+<div class="header-right">
+<div>Admin Dashboard</div>
+<button class="logout-btn" id="logoutBtn" onclick="adminLogout()">Logout</button>
+</div>
+</header>
+
+<div class="container">
+
+<div class="top">
+<h1>Admin Overview</h1>
+<button id="refreshBtn" onclick="loadAllData()">Refresh Data</button>
+</div>
+
+<div class="grid">
+<div class="card"><p>Total Registered Users</p><h2 id="totalUsers">--</h2></div>
+<div class="card"><p>Free Plan Users</p><h2 id="freeUsers">--</h2></div>
+<div class="card"><p>Starter Plan Users</p><h2 id="starterUsers">--</h2></div>
+<div class="card"><p>Pro Plan Users</p><h2 id="proUsers">--</h2></div>
+<div class="card"><p>Active Subscriptions</p><h2 id="activeSubscriptions">--</h2></div>
+<div class="card"><p>Expired Subscriptions</p><h2 id="expiredSubscriptions">--</h2></div>
+<div class="card"><p>Today's AI Generations</p><h2 id="totalGenerationsToday">--</h2></div>
+</div>
+
+<div class="status" id="status">Loading statistics...</div>
+
+<section class="section">
+<h2>Advanced Analytics</h2>
+<p style="color:#64748b;font-size:14px">Revenue, payments and user growth overview.</p>
+<div class="analytics-grid">
+<div class="analytics-card"><p>Total Revenue</p><h2 id="totalRevenue">₹--</h2></div>
+<div class="analytics-card"><p>This Month Revenue</p><h2 id="monthlyRevenue">₹--</h2></div>
+<div class="analytics-card"><p>Total Payments</p><h2 id="totalPayments">--</h2></div>
+<div class="analytics-card"><p>Average Payment</p><h2 id="averagePayment">₹--</h2></div>
+</div>
+<div class="chart-grid">
+<div class="chart-box"><h3>Monthly Revenue</h3><canvas id="revenueChart"></canvas></div>
+<div class="chart-box"><h3>New Users Growth</h3><canvas id="usersChart"></canvas></div>
+</div>
+<div class="chart-box" style="margin-top:20px">
+<h3>Most Used AI Tools</h3>
+<div id="toolUsage" class="tool-list">Analytics data will load here.</div>
+</div>
+<div class="status" id="analyticsStatus">Loading analytics...</div>
+</section>
+
+<section class="section">
+<div class="users-heading">
+<h2>Registered Users</h2>
+<input type="search" id="searchInput" placeholder="Search name or email..." oninput="renderUsers()">
+</div>
+<div class="table-wrap">
+<table style="min-width:1250px">
+<thead><tr>
+<th>Name</th><th>Email</th><th>Plan</th><th>Subscription</th><th>Account Status</th><th>Expiry Date</th><th>Today's Generations</th><th>User Details</th><th>Manage Plan</th><th>Manage Account</th>
+</tr></thead>
+<tbody id="usersTable"><tr><td colspan="10">Loading users...</td></tr></tbody>
+</table>
+</div>
+<div class="status" id="usersStatus">Loading users...</div>
+</section>
+
+<section class="section">
+<div class="users-heading">
+<h2>Payment History</h2>
+<button id="paymentRefreshBtn" onclick="loadPayments()">Refresh Payments</button>
+</div>
+<p style="color:#64748b;font-size:14px">Razorpay payment records from your users.</p>
+
+<div class="payment-summary">
+<div><p>Total Records (Loaded)</p><h3 id="paymentCount">0</h3></div>
+<div><p>Filtered Records</p><h3 id="filteredPaymentCount">0</h3></div>
+<div><p>Filtered Revenue</p><h3 id="filteredRevenue">₹0</h3></div>
+</div>
+
+<div class="payment-filters">
+<input type="search" id="paymentSearch" placeholder="Search name, email, payment ID..." oninput="renderPayments()">
+<select id="planFilter" onchange="renderPayments()">
+<option value="">All Plans</option>
+<option value="starter">Starter</option>
+<option value="pro">Pro</option>
+</select>
+<select id="statusFilter" onchange="renderPayments()">
+<option value="">All Statuses</option>
+<option value="captured">Captured</option>
+<option value="failed">Failed</option>
+</select>
+<input type="date" id="dateFrom" aria-label="Start date" onchange="renderPayments()">
+<input type="date" id="dateTo" aria-label="End date" onchange="renderPayments()">
+<button class="reset-btn" onclick="resetPaymentFilters()">Reset Filters</button>
+</div>
+
+<div class="table-wrap">
+<table style="min-width:1100px">
+<thead><tr>
+<th>User Name</th><th>Email</th><th>Plan</th><th>Amount</th><th>Payment ID</th><th>Order ID</th><th>Status</th><th>Payment Date</th>
+</tr></thead>
+<tbody id="paymentsTable"><tr><td colspan="8">Loading payments...</td></tr></tbody>
+</table>
+</div>
+<div class="status" id="paymentsStatus">Loading payment history...</div>
+</section>
+
+<section class="section">
+<div class="users-heading">
+<h2>User Activity Log</h2>
+<button id="activityRefreshBtn" onclick="loadActivity()">Refresh Activity</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>User Name</th><th>Email</th><th>Activity</th><th>Details</th><th>Date & Time</th></tr></thead>
+<tbody id="activityTable"><tr><td colspan="5">Loading activity...</td></tr></tbody>
+</table>
+</div>
+<div class="status" id="activityStatus">Loading activity...</div>
+</section>
+
+</div>
+
+<footer>© 2026 Global AI Creator | Admin Panel</footer>
+
+<script>
+let allUsers=[];
+let allActivities=[];
+let allPayments=[];
+
+/* ADMIN LOGOUT */
+async function adminLogout(){
+if(!confirm("Kya aap Admin Panel se Logout karna chahte hain?"))return;
+
+const button=document.getElementById("logoutBtn");
+button.disabled=true;
+button.textContent="Logging out...";
+
+try{
+const response=await fetch("/api/logout",{
+method:"POST",
+credentials:"same-origin",
+headers:{"Content-Type":"application/json"}
+});
+
+if(response.status===401||response.ok){
+window.location.replace("/auth.html");
+return;
+}
+
+const data=await response.json().catch(()=>({}));
+throw new Error(data.error||"Logout nahi ho paya.");
+}catch(error){
+alert(error.message||"Server connection failed.");
+button.disabled=false;
+button.textContent="Logout";
+}
+}
+
+async function getJsonResponse(response){
+const data=await response.json().catch(()=>({}));
+if(response.status===401){
+location.replace("/auth.html");
+throw new Error("Please login.");
+}
+if(response.status===403)throw new Error(data.error||"Admin access denied.");
+if(!response.ok)throw new Error(data.error||"Something went wrong.");
+return data;
+}
+
+async function loadStats(){
+const response=await fetch("/api/admin/stats");
+const data=await getJsonResponse(response);
+["totalUsers","freeUsers","starterUsers","proUsers","activeSubscriptions","expiredSubscriptions","totalGenerationsToday"].forEach(id=>{
+document.getElementById(id).textContent=data[id]??0;
+});
+}
+
+async function loadUsers(){
+const response=await fetch("/api/admin/users");
+const data=await getJsonResponse(response);
+allUsers=Array.isArray(data.users)?data.users:[];
+renderUsers();
+}
+
+function addCell(row,value,makeTag=false){
+const cell=document.createElement("td");
+if(makeTag){
+const tag=document.createElement("span");
+tag.className="tag";
+if(value==="active"||value==="captured")tag.classList.add("active");
+if(value==="expired"||value==="suspended")tag.classList.add(value);
+tag.textContent=value;
+cell.appendChild(tag);
+}else cell.textContent=value;
+row.appendChild(cell);
+}
+
+function renderUsers(){
+const tbody=document.getElementById("usersTable");
+const search=document.getElementById("searchInput").value.trim().toLowerCase();
+const filtered=allUsers.filter(user=>(user.name||"").toLowerCase().includes(search)||(user.email||"").toLowerCase().includes(search));
+tbody.replaceChildren();
+if(!filtered.length){
+const row=document.createElement("tr");const cell=document.createElement("td");
+cell.colSpan=10;cell.textContent="No users found.";row.appendChild(cell);tbody.appendChild(row);
+}
+filtered.forEach(user=>{
+const row=document.createElement("tr");
+const expiry=user.subscriptionExpiresAt?new Date(user.subscriptionExpiresAt).toLocaleDateString("en-IN"):"—";
+const accountStatus=user.accountStatus||"active";
+addCell(row,user.name||"Unknown");addCell(row,user.email||"");addCell(row,user.plan||"free",true);
+addCell(row,user.subscriptionStatus||"inactive",true);addCell(row,accountStatus,true);addCell(row,expiry);
+addCell(row,String(user.dailyGenerations??0));
+const detailsCell=document.createElement("td");const detailsBtn=document.createElement("button");
+detailsBtn.className="details-btn";detailsBtn.textContent="View Details";
+detailsBtn.addEventListener("click",()=>location.href="/admin-user.html?id="+encodeURIComponent(user.id));
+detailsCell.appendChild(detailsBtn);row.appendChild(detailsCell);
+const actionCell=document.createElement("td");
+if(user.plan==="starter"||user.plan==="pro"){
+const reason=document.createElement("input");reason.className="reason-input";reason.placeholder="Enter reason";reason.maxLength=300;
+const btn=document.createElement("button");btn.className="downgrade-btn";btn.textContent="Downgrade to Free";
+btn.addEventListener("click",()=>downgradeUser(user.id,reason,btn));
+actionCell.append(reason,document.createElement("br"),btn);
+}else actionCell.textContent="Free Plan";
+row.appendChild(actionCell);
+const accountCell=document.createElement("td");const reasonInput=document.createElement("input");
+reasonInput.className="reason-input";reasonInput.placeholder="Reason (required)";reasonInput.maxLength=300;
+const statusBtn=document.createElement("button");
+statusBtn.className=accountStatus==="suspended"?"activate-btn":"suspend-btn";
+statusBtn.textContent=accountStatus==="suspended"?"Activate Account":"Suspend Account";
+statusBtn.addEventListener("click",()=>{
+const newStatus=accountStatus==="suspended"?"active":"suspended";
+changeAccountStatus(user.id,newStatus,reasonInput,statusBtn);
+});
+accountCell.append(reasonInput,document.createElement("br"),statusBtn);row.appendChild(accountCell);
+tbody.appendChild(row);
+});
+document.getElementById("usersStatus").textContent="Showing "+filtered.length+" of "+allUsers.length+" users.";
+}
+
+async function downgradeUser(userId,reasonInput,button){
+const reason=reasonInput.value.trim();
+if(reason.length<5){alert("Please enter a reason of at least 5 characters.");reasonInput.focus();return;}
+if(!confirm("Downgrade this user's plan to Free?"))return;
+button.disabled=true;button.textContent="Processing...";
+try{
+const response=await fetch("/api/admin/downgrade-user",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({userId,reason})});
+const data=await getJsonResponse(response);alert(data.message||"Plan updated.");await loadAllData();
+}catch(error){alert(error.message);button.disabled=false;button.textContent="Downgrade to Free";}
+}
+
+async function changeAccountStatus(userId,newStatus,reasonInput,button){
+const reason=reasonInput.value.trim();
+if(reason.length<5){alert("Please enter a reason of at least 5 characters.");reasonInput.focus();return;}
+const action=newStatus==="suspended"?"suspend":"activate";
+if(!confirm("Are you sure you want to "+action+" this account?"))return;
+button.disabled=true;button.textContent="Processing...";
+try{
+const response=await fetch("/api/admin/user-status",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({userId,status:newStatus,reason})});
+const data=await getJsonResponse(response);alert(data.message||"Account status updated.");await loadAllData();
+}catch(error){alert(error.message);button.disabled=false;button.textContent=newStatus==="suspended"?"Suspend Account":"Activate Account";}
+}
+
+function getActivityName(event){
+const names={signup:"User Registered",login:"User Login",logout:"User Logout",generation:"AI Generation",ai_generation:"AI Generation",payment_verified:"Payment Verified",plan_downgrade:"Plan Downgraded",plan_changed:"Plan Changed",profile_updated:"Profile Updated",password_changed:"Password Changed",account_suspended:"Account Suspended",account_activated:"Account Activated",admin_action:"Admin Action"};
+return names[event]||String(event||"Activity").replaceAll("_"," ");
+}
+
+function getActivityDetails(activity){
+const d=activity.details||{};const parts=[];
+if(d.tool)parts.push("Tool: "+d.tool);
+if(d.plan)parts.push("Plan: "+d.plan);
+if(d.oldPlan||d.newPlan)parts.push("Plan: "+(d.oldPlan||"unknown")+" → "+(d.newPlan||"unknown"));
+if(d.amount!==undefined)parts.push("Amount: ₹"+d.amount);
+if(d.accountStatus)parts.push("Account: "+d.accountStatus);
+if(d.reason)parts.push("Reason: "+d.reason);
+if(d.action)parts.push("Action: "+d.action);
+return parts.length?parts.join(" | "):"—";
+}
+
+async function loadActivity(){
+const button=document.getElementById("activityRefreshBtn");
+const status=document.getElementById("activityStatus");
+const tbody=document.getElementById("activityTable");
+button.disabled=true;button.textContent="Loading...";
+try{
+const response=await fetch("/api/admin/activity?limit=200");
+const data=await getJsonResponse(response);
+allActivities=Array.isArray(data.activities)?data.activities:[];
+tbody.replaceChildren();
+if(!allActivities.length){
+const row=document.createElement("tr");const cell=document.createElement("td");
+cell.colSpan=5;cell.textContent="No activity recorded yet.";row.appendChild(cell);tbody.appendChild(row);
+}
+allActivities.forEach(activity=>{
+const row=document.createElement("tr");
+addCell(row,activity.userName||activity.name||"Unknown User");
+addCell(row,activity.userEmail||activity.email||"—");
+const eventCell=document.createElement("td");const tag=document.createElement("span");
+tag.className="activity-event";tag.textContent=getActivityName(activity.event);
+eventCell.appendChild(tag);row.appendChild(eventCell);
+const details=document.createElement("td");details.className="activity-details";details.textContent=getActivityDetails(activity);row.appendChild(details);
+const dateValue=activity.createdAt||activity.timestamp;const date=dateValue?new Date(dateValue):null;
+addCell(row,date&&!Number.isNaN(date.getTime())?date.toLocaleString("en-IN"):"—");
+tbody.appendChild(row);
+});
+status.className="status";status.textContent="Showing latest "+allActivities.length+" activities.";
+}catch(error){status.className="status error";status.textContent=error.message;}
+finally{button.disabled=false;button.textContent="Refresh Activity";}
+}
+
+function resetPaymentFilters(){
+document.getElementById("paymentSearch").value="";
+document.getElementById("planFilter").value="";
+document.getElementById("statusFilter").value="";
+document.getElementById("dateFrom").value="";
+document.getElementById("dateTo").value="";
+renderPayments();
+}
+
+function renderPayments(){
+const tbody=document.getElementById("paymentsTable");
+const search=document.getElementById("paymentSearch").value.trim().toLowerCase();
+const plan=document.getElementById("planFilter").value;
+const paymentStatus=document.getElementById("statusFilter").value;
+const from=document.getElementById("dateFrom").value;
+const to=document.getElementById("dateTo").value;
+
+const filtered=allPayments.filter(payment=>{
+const searchable=[payment.userName,payment.userEmail,payment.plan,payment.paymentId,payment.orderId,payment.status].some(value=>String(value||"").toLowerCase().includes(search));
+const planMatch=!plan||String(payment.plan||"").toLowerCase()===plan;
+const statusMatch=!paymentStatus||String(payment.status||"").toLowerCase()===paymentStatus;
+const date=payment.paidAt?new Date(payment.paidAt):null;
+const validDate=date&&!Number.isNaN(date.getTime());
+const dateKey=validDate?date.toISOString().slice(0,10):"";
+const fromMatch=!from||(validDate&&dateKey>=from);
+const toMatch=!to||(validDate&&dateKey<=to);
+return searchable&&planMatch&&statusMatch&&fromMatch&&toMatch;
+});
+
+tbody.replaceChildren();
+if(!filtered.length){
+const row=document.createElement("tr");const cell=document.createElement("td");
+cell.colSpan=8;cell.textContent="No payment records match these filters.";
+row.appendChild(cell);tbody.appendChild(row);
+}
+
+filtered.forEach(payment=>{
+const row=document.createElement("tr");
+addCell(row,payment.userName||"Unknown User");
+addCell(row,payment.userEmail||"—");
+addCell(row,payment.plan||"—");
+addCell(row,(payment.currency||"INR")+" "+Number(payment.amount||0).toLocaleString("en-IN"));
+addCell(row,payment.paymentId||"—");
+addCell(row,payment.orderId||"—");
+addCell(row,payment.status||"unknown",true);
+const date=payment.paidAt?new Date(payment.paidAt):null;
+addCell(row,date&&!Number.isNaN(date.getTime())?date.toLocaleString("en-IN"):"—");
+tbody.appendChild(row);
+});
+
+const revenue=filtered.reduce((sum,p)=>p.status==="captured"?sum+Number(p.amount||0):sum,0);
+document.getElementById("paymentCount").textContent=allPayments.length;
+document.getElementById("filteredPaymentCount").textContent=filtered.length;
+document.getElementById("filteredRevenue").textContent="₹"+revenue.toLocaleString("en-IN");
+document.getElementById("paymentsStatus").textContent="Showing "+filtered.length+" of "+allPayments.length+" payment records. Revenue includes captured payments only.";
+}
+
+async function loadPayments(){
+const button=document.getElementById("paymentRefreshBtn");
+const status=document.getElementById("paymentsStatus");
+const tbody=document.getElementById("paymentsTable");
+button.disabled=true;button.textContent="Loading...";
+try{
+const response=await fetch("/api/admin/payments?limit=500");
+const data=await getJsonResponse(response);
+allPayments=Array.isArray(data.payments)?data.payments:[];
+renderPayments();
+status.className="status";
+status.textContent="Payment history loaded. Total records: "+(data.totalPayments||allPayments.length)+". Recovered in this request: "+(data.recoveredPayments||0)+".";
+}catch(error){
+status.className="status error";status.textContent=error.message;
+tbody.replaceChildren();
+const row=document.createElement("tr");const cell=document.createElement("td");
+cell.colSpan=8;cell.textContent="Unable to load payment history.";
+row.appendChild(cell);tbody.appendChild(row);
+}finally{button.disabled=false;button.textContent="Refresh Payments";}
+}
+
+function drawChart(canvasId,items,valueKey,labelKey,prefix=""){
+const canvas=document.getElementById(canvasId);if(!canvas)return;
+const ctx=canvas.getContext("2d");const width=canvas.clientWidth||500;const height=260;const ratio=window.devicePixelRatio||1;
+canvas.width=width*ratio;canvas.height=height*ratio;ctx.scale(ratio,ratio);ctx.clearRect(0,0,width,height);
+if(!items||!items.length){ctx.fillStyle="#64748b";ctx.font="14px Arial";ctx.fillText("No data available yet",15,35);return;}
+const values=items.map(x=>Number(x[valueKey])||0);const max=Math.max(...values,1);
+const left=42,bottom=height-35,top=20,chartHeight=bottom-top,slot=(width-left-15)/items.length,barWidth=Math.max(8,Math.min(34,slot*.55));
+ctx.strokeStyle="#e5e7eb";ctx.lineWidth=1;
+for(let i=0;i<4;i++){const y=top+(chartHeight/3)*i;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-8,y);ctx.stroke();}
+ctx.fillStyle="#64748b";ctx.font="10px Arial";ctx.textAlign="right";
+for(let i=0;i<4;i++){const val=Math.round(max-(max/3)*i);ctx.fillText(prefix+val,left-6,top+(chartHeight/3)*i+4);}
+items.forEach((item,index)=>{
+const value=values[index],barHeight=(value/max)*chartHeight,x=left+index*slot+(slot-barWidth)/2,y=bottom-barHeight;
+ctx.fillStyle="#4f46e5";ctx.fillRect(x,y,barWidth,barHeight);
+ctx.fillStyle="#64748b";ctx.textAlign="center";ctx.font="10px Arial";ctx.fillText(String(item[labelKey]||""),x+barWidth/2,bottom+17);
+});
+}
+
+async function loadAnalytics(){
+const status=document.getElementById("analyticsStatus");
+try{
+const response=await fetch("/api/admin/analytics");const data=await getJsonResponse(response);
+document.getElementById("totalRevenue").textContent="₹"+Number(data.totalRevenue||0).toLocaleString("en-IN");
+document.getElementById("monthlyRevenue").textContent="₹"+Number(data.monthlyRevenue||0).toLocaleString("en-IN");
+document.getElementById("totalPayments").textContent=Number(data.totalPayments||0).toLocaleString("en-IN");
+document.getElementById("averagePayment").textContent="₹"+Number(data.averagePayment||0).toLocaleString("en-IN");
+drawChart("revenueChart",data.monthlyRevenueChart||[],"revenue","month","₹");
+drawChart("usersChart",data.userGrowthChart||[],"users","date");
+const toolBox=document.getElementById("toolUsage");toolBox.replaceChildren();
+const tools=Array.isArray(data.toolUsage)?data.toolUsage:[];
+if(!tools.length)toolBox.textContent="No AI tool usage recorded yet.";
+else{
+const max=Math.max(...tools.map(x=>Number(x.count)||0),1);
+tools.forEach(item=>{
+const row=document.createElement("div");row.className="tool-row";
+const name=document.createElement("span");name.textContent=item.tool||"Unknown";
+const track=document.createElement("div");track.className="tool-track";
+const fill=document.createElement("div");fill.className="tool-fill";fill.style.width=((Number(item.count)||0)/max*100)+"%";
+track.appendChild(fill);const count=document.createElement("strong");count.textContent=String(item.count||0);
+row.append(name,track,count);toolBox.appendChild(row);
+});
+}
+status.className="status";status.textContent="Analytics data loaded successfully.";
+}catch(error){status.className="status error";status.textContent=error.message==="Failed to fetch"?"Analytics API is not connected yet. Check server.js.":error.message;}
+}
+
+async function loadAllData(){
+const button=document.getElementById("refreshBtn");const status=document.getElementById("status");
+button.disabled=true;button.textContent="Loading...";
+try{
+await loadStats();await loadUsers();
+status.className="status";status.textContent="Admin data updated successfully.";
+}catch(error){status.className="status error";status.textContent=error.message;}
+finally{button.disabled=false;button.textContent="Refresh Data";}
+await Promise.all([loadActivity(),loadAnalytics(),loadPayments()]);
+}
+
+loadAllData();
+</script>
+</body>
+</html>

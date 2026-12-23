@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | Global AI Creator</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f5fb;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  padding: 30px;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 5px 25px #00000012;
+}
+
+h1 { text-align: center; }
+
+input {
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  border: 1px solid #d5dbea;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 12px;
+  background: #4f46e5;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.switch {
+  text-align: center;
+  margin-top: 20px;
+  cursor: pointer;
+  color: #4f46e5;
+}
+
+#message {
+  text-align: center;
+  margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h1>🌐 Global AI Creator</h1>
+
+<h2 id="heading">Create Account</h2>
+
+<form id="authForm">
+
+<input type="text" id="name"
+placeholder="Full Name" required>
+
+<input type="email" id="email"
+placeholder="Email Address" required>
+
+<input type="password" id="password"
+placeholder="Password (minimum 8 characters)"
+minlength="8" required>
+
+<button type="submit" id="submitBtn">
+Sign Up
+</button>
+
+</form>
+
+<p class="switch" id="switchText"
+onclick="toggleMode()">
+Already have an account? Login
+</p>
+
+<p id="message"></p>
+
+</div>
+
+<script>
+
+let isSignup = true;
+
+function toggleMode() {
+
+  isSignup = !isSignup;
+
+  document.getElementById("heading").innerText =
+    isSignup ? "Create Account" : "Login";
+
+  document.getElementById("submitBtn").innerText =
+    isSignup ? "Sign Up" : "Login";
+
+  document.getElementById("name").style.display =
+    isSignup ? "block" : "none";
+
+  document.getElementById("name").required = isSignup;
+
+  document.getElementById("password").minLength =
+    isSignup ? 8 : 1;
+
+  document.getElementById("switchText").innerText =
+    isSignup
+    ? "Already have an account? Login"
+    : "Don't have an account? Sign Up";
+
+  document.getElementById("message").innerText = "";
+}
+
+document.getElementById("authForm").addEventListener("submit",
+async function(event) {
+
+  event.preventDefault();
+
+  const name = document.getElementById("name").value;
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
+
+  message.innerText = "Please wait...";
+
+  try {
+
+    const response = await fetch(
+      isSignup ? "/api/signup" : "/api/login",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          password
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Something went wrong");
+    }
+
+    message.innerText = data.message;
+
+    window.location.href = "/dashboard.html";
+
+  } catch(error) {
+
+    message.innerText = error.message;
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>

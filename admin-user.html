@@ -1,0 +1,454 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Details | Global AI Creator</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f3f5fb;
+  color:#172033;
+}
+header{
+  background:#111827;
+  color:white;
+  padding:18px 6%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+header h2{margin:0;font-size:21px}
+header span{color:#a5b4fc}
+.container{
+  max-width:1150px;
+  margin:30px auto;
+  padding:0 18px;
+}
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:20px;
+}
+h1{margin:0;font-size:27px}
+button{
+  border:0;
+  border-radius:8px;
+  padding:11px 16px;
+  background:#4f46e5;
+  color:white;
+  cursor:pointer;
+}
+button:disabled{opacity:.6;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.back{background:#475569}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:15px;
+}
+.card,.section{
+  background:white;
+  border:1px solid #e5e7eb;
+  border-radius:12px;
+  padding:20px;
+  box-shadow:0 3px 14px #00000008;
+}
+.card p{
+  margin:0 0 10px;
+  color:#64748b;
+  font-size:13px;
+}
+.card h2{
+  margin:0;
+  font-size:20px;
+  overflow-wrap:anywhere;
+}
+.section{margin-top:24px}
+.section h2{margin:0 0 17px;font-size:20px}
+.table-wrap{overflow-x:auto}
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:650px;
+}
+th,td{
+  padding:12px;
+  border-bottom:1px solid #e5e7eb;
+  text-align:left;
+  font-size:13px;
+  vertical-align:top;
+}
+th{background:#f8fafc;color:#475569}
+.status{
+  padding:14px;
+  background:white;
+  border-radius:9px;
+  margin-bottom:18px;
+  color:#64748b;
+  font-size:14px;
+}
+.error{color:#dc2626}
+.tag{
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:20px;
+  background:#eef2ff;
+  color:#4338ca;
+  font-size:12px;
+}
+.active{background:#dcfce7;color:#15803d}
+.expired{background:#fee2e2;color:#b91c1c}
+.empty{color:#64748b;padding:15px 0}
+footer{
+  text-align:center;
+  padding:25px;
+  color:#64748b;
+  font-size:13px;
+}
+@media(max-width:500px){
+  h1{font-size:22px}
+  .card,.section{padding:14px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>Global <span>AI Creator</span></h2>
+  <div>Admin Dashboard</div>
+</header>
+
+<div class="container">
+
+  <div class="top">
+    <h1>User Details</h1>
+    <div class="actions">
+      <button class="back" onclick="location.href='/admin.html'">
+        Back to Admin
+      </button>
+      <button id="refreshBtn" onclick="loadUserDetails()">
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <div class="status" id="status">Loading user details...</div>
+
+  <div class="grid">
+    <div class="card">
+      <p>Full Name</p>
+      <h2 id="name">—</h2>
+    </div>
+
+    <div class="card">
+      <p>Email Address</p>
+      <h2 id="email">—</h2>
+    </div>
+
+    <div class="card">
+      <p>Current Plan</p>
+      <h2 id="plan">—</h2>
+    </div>
+
+    <div class="card">
+      <p>Subscription Status</p>
+      <h2 id="subscriptionStatus">—</h2>
+    </div>
+
+    <div class="card">
+      <p>Account Created</p>
+      <h2 id="createdAt">—</h2>
+    </div>
+
+    <div class="card">
+      <p>Subscription Started</p>
+      <h2 id="startedAt">—</h2>
+    </div>
+
+    <div class="card">
+      <p>Subscription Expiry</p>
+      <h2 id="expiresAt">—</h2>
+    </div>
+
+    <div class="card">
+      <p>Daily AI Limit</p>
+      <h2 id="dailyLimit">—</h2>
+    </div>
+
+    <div class="card">
+      <p>Today's AI Generations</p>
+      <h2 id="dailyGenerations">—</h2>
+    </div>
+
+    <div class="card">
+      <p>Remaining Generations</p>
+      <h2 id="remainingToday">—</h2>
+    </div>
+  </div>
+
+  <section class="section">
+    <h2>Payment History</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Payment Date</th>
+            <th>Plan</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Payment ID</th>
+          </tr>
+        </thead>
+        <tbody id="paymentTable">
+          <tr><td colspan="5">Loading payments...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="empty">
+      Older payments may not appear if they were not saved in the payment
+      history or activity log.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>Plan Change History</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Old Plan</th>
+            <th>New Plan</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody id="planTable">
+          <tr><td colspan="4">Loading plan history...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Recent User Activity</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Activity</th>
+            <th>Details</th>
+            <th>Date & Time</th>
+          </tr>
+        </thead>
+        <tbody id="activityTable">
+          <tr><td colspan="3">Loading activities...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<footer>© 2026 Global AI Creator | Admin Panel</footer>
+
+<script>
+const params = new URLSearchParams(location.search);
+const userId = params.get("id");
+
+function setText(id,value){
+  document.getElementById(id).textContent =
+    value === null || value === undefined || value === ""
+      ? "—"
+      : String(value);
+}
+
+function formatDate(value){
+  if(!value) return "Not Available";
+
+  const date = new Date(value);
+
+  if(Number.isNaN(date.getTime())) return "Not Available";
+
+  return date.toLocaleString("en-IN");
+}
+
+function addRow(tbody,values){
+  const row = document.createElement("tr");
+
+  values.forEach(value=>{
+    const cell = document.createElement("td");
+    cell.textContent =
+      value === null || value === undefined || value === ""
+        ? "—"
+        : String(value);
+    row.appendChild(cell);
+  });
+
+  tbody.appendChild(row);
+}
+
+function showEmpty(tbody,colspan,message){
+  const row = document.createElement("tr");
+  const cell = document.createElement("td");
+  cell.colSpan = colspan;
+  cell.className = "empty";
+  cell.textContent = message;
+  row.appendChild(cell);
+  tbody.appendChild(row);
+}
+
+async function loadUserDetails(){
+  const status = document.getElementById("status");
+  const button = document.getElementById("refreshBtn");
+
+  if(!userId){
+    status.className = "status error";
+    status.textContent = "User ID is missing. Please return to Admin Panel.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Loading...";
+
+  try{
+    const response = await fetch(
+      "/api/admin/user-details/" + encodeURIComponent(userId),
+      {credentials:"same-origin"}
+    );
+
+    const data = await response.json().catch(()=>({}));
+
+    if(response.status === 401){
+      location.href = "/auth.html";
+      return;
+    }
+
+    if(response.status === 403){
+      throw new Error("Admin access denied.");
+    }
+
+    if(!response.ok){
+      throw new Error(data.error || "Unable to load user details.");
+    }
+
+    const user = data.user;
+
+    if(!user){
+      throw new Error("User details not found.");
+    }
+
+    setText("name",user.name);
+    setText("email",user.email);
+    setText("plan",user.plan);
+    setText("subscriptionStatus",user.subscriptionStatus);
+    setText("createdAt",user.createdAt
+      ? formatDate(user.createdAt)
+      : "Not Available for older accounts");
+    setText("startedAt",formatDate(user.subscriptionStartedAt));
+    setText("expiresAt",formatDate(user.subscriptionExpiresAt));
+    setText("dailyLimit",user.dailyLimit);
+    setText("dailyGenerations",user.dailyGenerations);
+    setText("remainingToday",user.remainingToday);
+
+    const paymentTable = document.getElementById("paymentTable");
+    paymentTable.replaceChildren();
+
+    const payments = Array.isArray(user.paymentHistory)
+      ? user.paymentHistory
+      : [];
+
+    if(!payments.length){
+      showEmpty(paymentTable,5,"No payment history available.");
+    }else{
+      payments.forEach(payment=>{
+        const paymentId = payment.paymentId
+          ? String(payment.paymentId)
+          : "Not Available";
+
+        addRow(paymentTable,[
+          formatDate(payment.paidAt),
+          payment.plan || "—",
+          payment.amount === null || payment.amount === undefined
+            ? "Not Available"
+            : "₹" + payment.amount + " " + (payment.currency || "INR"),
+          payment.status || "—",
+          paymentId
+        ]);
+      });
+    }
+
+    const planTable = document.getElementById("planTable");
+    planTable.replaceChildren();
+
+    const changes = Array.isArray(user.planChangeLog)
+      ? user.planChangeLog
+      : [];
+
+    if(!changes.length){
+      showEmpty(planTable,4,"No plan changes recorded.");
+    }else{
+      changes.slice().reverse().forEach(change=>{
+        addRow(planTable,[
+          formatDate(change.changedAt),
+          change.oldPlan || "—",
+          change.newPlan || "—",
+          change.reason || "—"
+        ]);
+      });
+    }
+
+    const activityTable = document.getElementById("activityTable");
+    activityTable.replaceChildren();
+
+    const activities = Array.isArray(user.activities)
+      ? user.activities
+      : [];
+
+    if(!activities.length){
+      showEmpty(activityTable,3,"No recent activity available.");
+    }else{
+      activities.forEach(activity=>{
+        const details = activity.details || {};
+        const parts = [];
+
+        if(details.tool) parts.push("Tool: " + details.tool);
+        if(details.plan) parts.push("Plan: " + details.plan);
+        if(details.amount !== undefined) parts.push("Amount: ₹" + details.amount);
+        if(details.reason) parts.push("Reason: " + details.reason);
+
+        addRow(activityTable,[
+          String(activity.event || "Activity").replaceAll("_"," "),
+          parts.length ? parts.join(" | ") : "—",
+          formatDate(activity.createdAt)
+        ]);
+      });
+    }
+
+    status.className = "status";
+    status.textContent = "User details loaded successfully.";
+
+  }catch(error){
+    status.className = "status error";
+    status.textContent = error.message;
+  }finally{
+    button.disabled = false;
+    button.textContent = "Refresh";
+  }
+}
+
+loadUserDetails();
+</script>
+
+</body>
+</html>

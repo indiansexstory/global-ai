@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing | Global AI Creator</title>
+
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6fc;
+  color: #172033;
+}
+header {
+  background: #111827;
+  color: white;
+  padding: 20px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+header h1 { margin: 0; font-size: 23px; }
+header a {
+  color: white;
+  text-decoration: none;
+  background: #374151;
+  padding: 10px 16px;
+  border-radius: 7px;
+}
+.container {
+  max-width: 1100px;
+  margin: 45px auto;
+  padding: 20px;
+  text-align: center;
+}
+.container > h2 { font-size: 32px; }
+.subtitle, .note { color: #687386; }
+.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+  margin-top: 40px;
+}
+.card {
+  background: white;
+  padding: 32px 24px;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px #00000008;
+  border: 1px solid #e5e7eb;
+}
+.card.featured { border: 2px solid #4f46e5; }
+.plan-label { color: #4f46e5; font-weight: bold; font-size: 13px; }
+.card h2 { font-size: 25px; }
+.price {
+  font-size: 38px;
+  font-weight: bold;
+  color: #4f46e5;
+  margin: 15px 0;
+}
+.price small { font-size: 14px; color: #687386; font-weight: normal; }
+ul {
+  list-style: none;
+  padding: 0;
+  line-height: 2.4;
+  margin: 25px 0;
+  color: #4b5563;
+}
+button {
+  background: #4f46e5;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 13px 22px;
+  cursor: pointer;
+  width: 100%;
+  font-size: 15px;
+}
+button:hover { background: #3730a3; }
+button:disabled { opacity: .6; cursor: wait; }
+.message {
+  background: #eef2ff;
+  padding: 16px;
+  border-radius: 9px;
+  margin-top: 30px;
+  color: #3730a3;
+}
+.note { font-size: 13px; margin-top: 25px; }
+footer { text-align: center; padding: 25px; color: #687386; }
+@media(max-width: 600px) {
+  header { padding: 18px; }
+  .container { margin: 25px auto; }
+  .container > h2 { font-size: 26px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌐 Global AI Creator</h1>
+  <a href="dashboard.html">Back to Dashboard</a>
+</header>
+
+<main class="container">
+  <h2>Choose Your Plan</h2>
+  <p class="subtitle">Find the right plan for your AI content creation journey.</p>
+
+  <section class="plans">
+
+    <div class="card">
+      <p class="plan-label">GET STARTED</p>
+      <h2>Free</h2>
+      <div class="price">₹0</div>
+      <p>For beginners</p>
+      <ul>
+        <li>✓ 6 AI tools</li>
+        <li>✓ Limited usage</li>
+        <li>✓ Basic features</li>
+        <li>✓ Standard processing</li>
+      </ul>
+      <button onclick="chooseFree()">Get Started</button>
+    </div>
+
+    <div class="card featured">
+      <p class="plan-label">GROW YOUR CONTENT</p>
+      <h2>Starter</h2>
+      <div class="price">₹499 <small>/ one-time</small></div>
+      <p>For regular creators</p>
+      <ul>
+        <li>✓ More AI usage</li>
+        <li>✓ All available tools</li>
+        <li>✓ Faster processing</li>
+        <li>✓ Email support</li>
+      </ul>
+      <button id="starterBtn" onclick="payWithRazorpay('starter')">
+        Choose Starter
+      </button>
+    </div>
+
+    <div class="card">
+      <p class="plan-label">ADVANCED CREATION</p>
+      <h2>Pro</h2>
+      <div class="price">₹999 <small>/ one-time</small></div>
+      <p>For professional creators</p>
+      <ul>
+        <li>✓ Higher usage limits</li>
+        <li>✓ All available tools</li>
+        <li>✓ Priority processing</li>
+        <li>✓ Priority support</li>
+      </ul>
+      <button id="proBtn" onclick="payWithRazorpay('pro')">
+        Choose Pro
+      </button>
+    </div>
+
+  </section>
+
+  <div id="message" class="message">
+    Razorpay Test Mode is ready for testing.
+  </div>
+
+  <p class="note">
+    Test Mode only. No real payment will be collected.
+    These are one-time test prices, not recurring subscriptions.
+  </p>
+</main>
+
+<footer>© 2026 Global AI Creator. All rights reserved.</footer>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+function showMessage(message) {
+  document.getElementById("message").textContent = message;
+}
+
+function chooseFree() {
+  showMessage("Free plan selected.");
+}
+
+async function payWithRazorpay(plan) {
+  const buttons = [
+    document.getElementById("starterBtn"),
+    document.getElementById("proBtn")
+  ];
+
+  buttons.forEach(button => button.disabled = true);
+  showMessage("Creating your test order...");
+
+  try {
+    const response = await fetch("/api/create-order", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ plan })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Order creation failed.");
+    }
+
+    const options = {
+      key: "rzp_test_UCkmFS0DCfwLZy",
+      amount: data.amount,
+      currency: data.currency,
+      name: "Global AI Creator",
+      description: data.plan,
+      order_id: data.id,
+
+      handler: async function(paymentResponse) {
+        showMessage("Verifying test payment...");
+
+        try {
+          const verifyResponse = await fetch("/api/verify-payment", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(paymentResponse)
+          });
+
+          const result = await verifyResponse.json();
+
+          if (!verifyResponse.ok || !result.success) {
+            throw new Error(
+              result.error || "Payment verification failed."
+            );
+          }
+
+          showMessage(
+            result.message + " Your plan: " + result.plan
+          );
+
+        } catch (error) {
+          showMessage(error.message);
+        }
+      },
+
+      modal: {
+        ondismiss: function() {
+          showMessage("Payment window closed.");
+        }
+      },
+
+      theme: {
+        color: "#4f46e5"
+      }
+    };
+
+    const checkout = new Razorpay(options);
+
+    checkout.on("payment.failed", function() {
+      showMessage("Test payment failed. Please try again.");
+    });
+
+    checkout.open();
+
+  } catch (error) {
+    showMessage(error.message);
+  } finally {
+    buttons.forEach(button => button.disabled = false);
+  }
+}
+</script>
+
+</body>
+</html>

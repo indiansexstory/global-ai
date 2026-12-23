@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | Global AI Creator</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6fc;
+  color: #172033;
+}
+
+header {
+  background: #111827;
+  color: white;
+  padding: 18px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+header h2 { margin: 0; }
+
+.header-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.header-links a,
+.header-links button {
+  text-decoration: none;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.header-links a {
+  color: white;
+  background: #374151;
+}
+
+.header-links button {
+  color: white;
+  background: #dc2626;
+}
+
+#userInfo { color: white; }
+
+.container {
+  max-width: 1150px;
+  margin: 35px auto;
+  padding: 20px;
+}
+
+.welcome {
+  background: linear-gradient(120deg, #312e81, #4f46e5);
+  color: white;
+  padding: 35px;
+  border-radius: 16px;
+  margin-bottom: 25px;
+}
+
+.welcome h1 {
+  margin: 0 0 12px;
+  font-size: 30px;
+}
+
+.welcome p {
+  margin: 0;
+  color: #e0e7ff;
+}
+
+.plan-box,
+.usage-box {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 25px;
+  margin-bottom: 25px;
+}
+
+.plan-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.plan-box h2,
+.usage-box h2 { margin: 0 0 15px; }
+
+.plan-name {
+  font-size: 23px;
+  font-weight: bold;
+  color: #4f46e5;
+}
+
+.plan-status {
+  color: #687386;
+  margin-top: 8px;
+  line-height: 1.8;
+}
+
+.expiry-info {
+  margin-top: 8px;
+  font-size: 14px;
+  color: #374151;
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+.upgrade-btn {
+  display: inline-block;
+  background: #4f46e5;
+  color: white;
+  text-decoration: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+}
+
+.usage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.usage-item {
+  background: #f8faff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.usage-item p {
+  color: #687386;
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.usage-item h3 {
+  margin: 0;
+  font-size: 27px;
+  color: #4f46e5;
+}
+
+.progress-track {
+  width: 100%;
+  height: 13px;
+  background: #e5e7eb;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  background: #4f46e5;
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  color: #687386;
+  font-size: 13px;
+}
+
+.usage-note {
+  color: #687386;
+  font-size: 13px;
+  margin-top: 15px;
+  line-height: 1.6;
+}
+
+.section-title { margin-bottom: 20px; }
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 22px;
+}
+
+.tool-card {
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  box-shadow: 0 5px 20px #00000008;
+  border: 1px solid #edf0f5;
+  transition: 0.2s;
+}
+
+.tool-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px #00000012;
+}
+
+.tool-icon {
+  width: 55px;
+  height: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef2ff;
+  border-radius: 12px;
+  font-size: 29px;
+}
+
+.tool-card h3 { margin: 18px 0 10px; }
+
+.tool-card p {
+  color: #687386;
+  min-height: 42px;
+  line-height: 1.5;
+}
+
+.tool-card a {
+  display: inline-block;
+  margin-top: 12px;
+  background: #4f46e5;
+  color: white;
+  text-decoration: none;
+  padding: 11px 17px;
+  border-radius: 7px;
+}
+
+.tool-card a:hover { background: #3730a3; }
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #687386;
+  margin-top: 30px;
+}
+
+@media (max-width: 600px) {
+  header { padding: 18px; }
+  .welcome { padding: 25px; }
+  .welcome h1 { font-size: 24px; }
+  .container { padding: 14px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>🌐 Global AI Creator</h2>
+
+  <nav class="header-links">
+    <a href="index.html">Home</a>
+    <a href="pricing.html">Pricing</a>
+    <a href="profile.html">My Profile</a>
+    <span id="userInfo">Loading...</span>
+    <button onclick="logout()">Logout</button>
+  </nav>
+</header>
+
+<main class="container">
+
+<section class="welcome">
+  <h1 id="welcomeTitle">Welcome to Global AI Creator!</h1>
+  <p>Your all-in-one AI content creation workspace.</p>
+</section>
+
+<section class="plan-box">
+  <div>
+    <h2>My Current Plan</h2>
+    <div class="plan-name" id="planName">Loading...</div>
+    <div class="plan-status" id="planStatus">Checking subscription...</div>
+    <div class="expiry-info" id="expiryInfo"></div>
+  </div>
+
+  <a class="upgrade-btn" href="pricing.html">Upgrade Plan</a>
+</section>
+
+<section class="usage-box">
+  <h2>📊 My Daily AI Usage</h2>
+
+  <div class="usage-grid">
+    <div class="usage-item">
+      <p>Daily Limit</p>
+      <h3 id="dailyLimit">--</h3>
+    </div>
+
+    <div class="usage-item">
+      <p>Used Today</p>
+      <h3 id="usedToday">--</h3>
+    </div>
+
+    <div class="usage-item">
+      <p>Remaining Today</p>
+      <h3 id="remainingToday">--</h3>
+    </div>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="usageProgress"></div>
+  </div>
+
+  <div class="progress-label">
+    <span id="usagePercent">0% used</span>
+    <span id="usageSummary">Loading usage...</span>
+  </div>
+
+  <p class="usage-note">
+    Your daily AI generation limit resets automatically each day.
+  </p>
+</section>
+
+<h2 class="section-title">🚀 Explore AI Tools</h2>
+
+<section class="tools">
+
+<div class="tool-card">
+  <div class="tool-icon">✍️</div>
+  <h3>AI Writing Generator</h3>
+  <p>Create original content on different topics and in multiple languages.</p>
+  <a href="tools/writer.html">Open Tool →</a>
+</div>
+
+<div class="tool-card">
+  <div class="tool-icon">🎬</div>
+  <h3>YouTube Script Generator</h3>
+  <p>Create engaging scripts for your YouTube videos.</p>
+  <a href="tools/youtube.html">Open Tool →</a>
+</div>
+
+<div class="tool-card">
+  <div class="tool-icon">📱</div>
+  <h3>Instagram Caption Generator</h3>
+  <p>Generate creative captions and hashtags for social media.</p>
+  <a href="tools/instagram.html">Open Tool →</a>
+</div>
+
+<div class="tool-card">
+  <div class="tool-icon">📝</div>
+  <h3>AI Blog Writer</h3>
+  <p>Write informative and SEO-friendly blog articles.</p>
+  <a href="tools/blog.html">Open Tool →</a>
+</div>
+
+<div class="tool-card">
+  <div class="tool-icon">📰</div>
+  <h3>News Article Generator</h3>
+  <p>Prepare structured news drafts from information you provide.</p>
+  <a href="tools/news.html">Open Tool →</a>
+</div>
+
+<div class="tool-card">
+  <div class="tool-icon">🔎</div>
+  <h3>SEO Generator</h3>
+  <p>Create SEO titles, meta descriptions and keyword suggestions.</p>
+  <a href="tools/seo.html">Open Tool →</a>
+</div>
+
+</section>
+</main>
+
+<footer>
+  © 2026 Global AI Creator. All rights reserved.
+</footer>
+
+<script>
+async function loadUser() {
+  try {
+    const response = await fetch("/api/me", {
+      credentials: "same-origin"
+    });
+
+    if (!response.ok) {
+      window.location.href = "/auth.html";
+      return;
+    }
+
+    const user = await response.json();
+
+    document.getElementById("userInfo").innerText =
+      "Welcome, " + user.name;
+
+    document.getElementById("welcomeTitle").innerText =
+      "Welcome, " + user.name + "!";
+
+    const plan = (user.plan || "free").toLowerCase();
+
+    const planNames = {
+      free: "Free Plan",
+      starter: "Starter Plan",
+      pro: "Pro Plan"
+    };
+
+    document.getElementById("planName").innerText =
+      planNames[plan] || "Free Plan";
+
+    const status = user.subscriptionStatus || "inactive";
+
+    if (status === "active" && plan !== "free") {
+      document.getElementById("planStatus").innerText =
+        "Subscription Status: Active";
+
+      if (user.subscriptionExpiresAt) {
+        const expiry = new Date(user.subscriptionExpiresAt);
+
+        if (!isNaN(expiry.getTime())) {
+          const expiryText = expiry.toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "long",
+            year: "numeric"
+          });
+
+          const remaining = Math.max(
+            0,
+            Math.ceil((expiry.getTime() - Date.now()) / 86400000)
+          );
+
+          document.getElementById("expiryInfo").innerText =
+            "Expiry Date: " + expiryText +
+            "\nDays Remaining: " + remaining;
+        } else {
+          document.getElementById("expiryInfo").innerText =
+            "Expiry date unavailable.";
+        }
+      } else {
+        document.getElementById("expiryInfo").innerText =
+          "Expiry date not available.";
+      }
+
+    } else if (status === "expired") {
+      document.getElementById("planStatus").innerText =
+        "Subscription Status: Expired";
+
+      document.getElementById("expiryInfo").innerText =
+        "Your paid plan has expired. Upgrade to activate it again.";
+
+    } else {
+      document.getElementById("planStatus").innerText =
+        "Subscription Status: Inactive";
+
+      document.getElementById("expiryInfo").innerText =
+        "You are currently using the Free Plan.";
+    }
+
+    const limit = Number(user.dailyLimit) || 5;
+    const used = Number(user.usedToday) || 0;
+
+    const remainingToday = Math.max(
+      0,
+      Number(user.remainingToday ?? (limit - used))
+    );
+
+    const percentage = Math.min(
+      100,
+      Math.round((used / limit) * 100)
+    );
+
+    document.getElementById("dailyLimit").innerText = limit;
+    document.getElementById("usedToday").innerText = used;
+    document.getElementById("remainingToday").innerText =
+      remainingToday;
+
+    document.getElementById("usageProgress").style.width =
+      percentage + "%";
+
+    document.getElementById("usagePercent").innerText =
+      percentage + "% used";
+
+    document.getElementById("usageSummary").innerText =
+      used + " of " + limit + " generations used";
+
+  } catch (error) {
+    console.error("Dashboard Error:", error);
+
+    document.getElementById("planStatus").innerText =
+      "Unable to load subscription details.";
+
+    document.getElementById("usageSummary").innerText =
+      "Unable to load usage details.";
+  }
+}
+
+async function logout() {
+  try {
+    await fetch("/api/logout", {
+      method: "POST",
+      credentials: "same-origin"
+    });
+
+    window.location.href = "/auth.html";
+
+  } catch (error) {
+    alert("Logout failed. Please try again.");
+  }
+}
+
+loadUser();
+</script>
+
+</body>
+</html>

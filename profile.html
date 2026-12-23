@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile | Global AI Creator</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6fc;
+  color: #172033;
+}
+
+header {
+  background: #111827;
+  color: white;
+  padding: 18px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+header h2 {
+  margin: 0;
+}
+
+nav {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+nav a,
+nav button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 7px;
+  text-decoration: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: white;
+  background: #374151;
+}
+
+nav button {
+  background: #dc2626;
+}
+
+.container {
+  max-width: 850px;
+  margin: 35px auto;
+  padding: 20px;
+}
+
+.page-title {
+  margin-bottom: 25px;
+}
+
+.page-title p {
+  color: #687386;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  border: 1px solid #e5e7eb;
+  margin-bottom: 22px;
+}
+
+.card h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 13px 0;
+  border-bottom: 1px solid #edf0f5;
+  flex-wrap: wrap;
+}
+
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-label {
+  color: #687386;
+}
+
+.info-value {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  margin-top: 8px;
+  margin-bottom: 17px;
+  font-size: 15px;
+}
+
+label {
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.primary-btn {
+  background: #4f46e5;
+  color: white;
+  border: none;
+  padding: 13px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.primary-btn:hover {
+  background: #3730a3;
+}
+
+.message {
+  margin-top: 15px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.success {
+  color: #15803d;
+}
+
+.error {
+  color: #dc2626;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #687386;
+}
+
+@media(max-width: 600px) {
+  header {
+    padding: 18px;
+  }
+
+  .container {
+    padding: 14px;
+  }
+
+  .card {
+    padding: 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>🌐 Global AI Creator</h2>
+
+  <nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="pricing.html">Pricing</a>
+    <button onclick="logout()">Logout</button>
+  </nav>
+</header>
+
+<main class="container">
+
+  <div class="page-title">
+    <h1>👤 My Profile</h1>
+    <p>Manage your account information and security.</p>
+  </div>
+
+  <section class="card">
+    <h2>Account Information</h2>
+
+    <div class="info-row">
+      <span class="info-label">Email Address</span>
+      <span class="info-value" id="email">Loading...</span>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">Current Plan</span>
+      <span class="info-value" id="plan">Loading...</span>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">Subscription Status</span>
+      <span class="info-value" id="status">Loading...</span>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">Expiry Date</span>
+      <span class="info-value" id="expiry">Loading...</span>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">Daily AI Limit</span>
+      <span class="info-value" id="limit">Loading...</span>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">Used Today</span>
+      <span class="info-value" id="used">Loading...</span>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">Remaining Today</span>
+      <span class="info-value" id="remaining">Loading...</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Update Your Name</h2>
+
+    <form id="nameForm">
+      <label for="name">Full Name</label>
+      <input
+        type="text"
+        id="name"
+        minlength="2"
+        maxlength="60"
+        required
+        autocomplete="name"
+        placeholder="Enter your name"
+      >
+
+      <button class="primary-btn" type="submit">
+        Save Name
+      </button>
+    </form>
+
+    <div id="nameMessage" class="message"></div>
+  </section>
+
+  <section class="card">
+    <h2>Change Password</h2>
+
+    <form id="passwordForm">
+      <label for="currentPassword">Current Password</label>
+      <input
+        type="password"
+        id="currentPassword"
+        required
+        autocomplete="current-password"
+        placeholder="Enter current password"
+      >
+
+      <label for="newPassword">New Password</label>
+      <input
+        type="password"
+        id="newPassword"
+        minlength="8"
+        maxlength="128"
+        required
+        autocomplete="new-password"
+        placeholder="Enter new password"
+      >
+
+      <button class="primary-btn" type="submit">
+        Change Password
+      </button>
+    </form>
+
+    <div id="passwordMessage" class="message"></div>
+  </section>
+
+</main>
+
+<footer>
+  © 2026 Global AI Creator. All rights reserved.
+</footer>
+
+<script>
+function showMessage(elementId, message, success) {
+  const element = document.getElementById(elementId);
+
+  element.textContent = message;
+  element.className = success
+    ? "message success"
+    : "message error";
+}
+
+function formatDate(value) {
+  if (!value) return "Not available";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Not available";
+  }
+
+  return date.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric"
+  });
+}
+
+async function loadProfile() {
+  try {
+    const response = await fetch("/api/me", {
+      credentials: "same-origin"
+    });
+
+    if (!response.ok) {
+      window.location.href = "/auth.html";
+      return;
+    }
+
+    const user = await response.json();
+
+    document.getElementById("name").value =
+      user.name || "";
+
+    document.getElementById("email").textContent =
+      user.email || "Not available";
+
+    const plan = (user.plan || "free").toLowerCase();
+
+    const planNames = {
+      free: "Free Plan",
+      starter: "Starter Plan",
+      pro: "Pro Plan"
+    };
+
+    document.getElementById("plan").textContent =
+      planNames[plan] || "Free Plan";
+
+    document.getElementById("status").textContent =
+      user.subscriptionStatus || "inactive";
+
+    document.getElementById("expiry").textContent =
+      formatDate(user.subscriptionExpiresAt);
+
+    document.getElementById("limit").textContent =
+      user.dailyLimit ?? 5;
+
+    document.getElementById("used").textContent =
+      user.usedToday ?? 0;
+
+    document.getElementById("remaining").textContent =
+      user.remainingToday ?? 0;
+
+  } catch (error) {
+    console.error("Profile Load Error:", error);
+    alert("Unable to load profile. Please try again.");
+  }
+}
+
+// UPDATE NAME
+document.getElementById("nameForm").addEventListener(
+  "submit",
+  async function(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("name").value.trim();
+
+    try {
+      const response = await fetch("/api/profile/update-name", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ name })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        showMessage(
+          "nameMessage",
+          result.error || "Unable to update name.",
+          false
+        );
+        return;
+      }
+
+      showMessage(
+        "nameMessage",
+        result.message,
+        true
+      );
+
+    } catch (error) {
+      console.error("Name Update Error:", error);
+
+      showMessage(
+        "nameMessage",
+        "Something went wrong. Please try again.",
+        false
+      );
+    }
+  }
+);
+
+// CHANGE PASSWORD
+document.getElementById("passwordForm").addEventListener(
+  "submit",
+  async function(event) {
+    event.preventDefault();
+
+    const currentPassword =
+      document.getElementById("currentPassword").value;
+
+    const newPassword =
+      document.getElementById("newPassword").value;
+
+    if (newPassword.length < 8) {
+      showMessage(
+        "passwordMessage",
+        "New password must be at least 8 characters.",
+        false
+      );
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/profile/change-password", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          currentPassword,
+          newPassword
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        showMessage(
+          "passwordMessage",
+          result.error || "Unable to change password.",
+          false
+        );
+        return;
+      }
+
+      document.getElementById("currentPassword").value = "";
+      document.getElementById("newPassword").value = "";
+
+      showMessage(
+        "passwordMessage",
+        result.message,
+        true
+      );
+
+    } catch (error) {
+      console.error("Password Change Error:", error);
+
+      showMessage(
+        "passwordMessage",
+        "Something went wrong. Please try again.",
+        false
+      );
+    }
+  }
+);
+
+// LOGOUT
+async function logout() {
+  try {
+    await fetch("/api/logout", {
+      method: "POST",
+      credentials: "same-origin"
+    });
+
+    window.location.href = "/auth.html";
+
+  } catch (error) {
+    alert("Logout failed. Please try again.");
+  }
+}
+
+loadProfile();
+</script>
+
+</body>
+</html>

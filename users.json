@@ -1,0 +1,68 @@
+[
+  {
+    "id": "55754943-8c85-4b54-9630-efca807e5e4f",
+    "name": "golu yadav",
+    "email": "golu16175@gmail.com",
+    "password": "$2b$12$2SPBaKrHrrTdN1WSEa0xyupR2wwjcUSDX/FyT/fjEdkOC/QPxMU1y",
+    "plan": "starter",
+    "subscriptionStatus": "active",
+    "subscriptionStartedAt": "2026-12-17T15:32:51.586Z",
+    "razorpayPaymentId": "pay_UDAFq3x08wInUO",
+    "subscriptionExpiresAt": "2027-01-16T15:32:51.586Z",
+    "dailyUsageDate": "2026-12-18",
+    "dailyGenerations": 0,
+    "accountStatus": "active",
+    "paymentHistory": [
+      {
+        "paymentId": "pay_UDAFq3x08wInUO",
+        "orderId": "order_UDADhle94npoWA",
+        "plan": "starter",
+        "amount": 499,
+        "currency": "INR",
+        "status": "captured",
+        "paidAt": "2026-12-17T15:32:14.000Z"
+      }
+    ]
+  },
+  {
+    "id": "42f6166d-780a-47c6-a40b-898fbe3ad1d6",
+    "name": "Mind Test 2.0",
+    "email": "gy056363@gmail.com",
+    "password": "$2b$12$hg5G5aUnJ51YM0T1CsmIfeqKpFT2Hrb./wZ4TLPbh8bJkwM.T7.e.",
+    "createdAt": "2026-12-18T14:50:58.837Z",
+    "accountStatus": "active",
+    "accountStatusLog": [
+      {
+        "oldStatus": "active",
+        "newStatus": "suspended",
+        "reason": "testing suspend test",
+        "changedAt": "2026-12-18T14:52:51.342Z"
+      },
+      {
+        "oldStatus": "suspended",
+        "newStatus": "active",
+        "reason": "activation",
+        "changedAt": "2026-12-18T14:55:37.403Z"
+      }
+    ],
+    "plan": "starter",
+    "subscriptionStatus": "active",
+    "subscriptionStartedAt": "2026-12-18T15:22:13.385Z",
+    "subscriptionExpiresAt": "2027-01-17T15:22:13.385Z",
+    "razorpayPaymentId": "pay_UDYbzTBID58WcY",
+    "paymentHistory": [
+      {
+        "paymentId": "pay_UDYbzTBID58WcY",
+        "orderId": "order_UDYag47i1mUNFs",
+        "plan": "starter",
+        "amount": 499,
+        "currency": "INR",
+        "status": "captured",
+        "paidAt": "2026-12-18T15:22:13.385Z"
+      }
+    ],
+    "dailyUsageDate": "2026-12-18",
+    "dailyGenerations": 0,
+    "planChangeLog": []
+  }
+]
