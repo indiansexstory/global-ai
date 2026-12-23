@@ -29,7 +29,7 @@ body {
   box-shadow: 0 5px 25px #00000012;
 }
 
-h1 { text-align: center; }
+h1, h2 { text-align: center; }
 
 input {
   width: 100%;
@@ -52,6 +52,11 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .switch {
   text-align: center;
   margin-top: 20px;
@@ -62,6 +67,7 @@ button {
 #message {
   text-align: center;
   margin-top: 15px;
+  overflow-wrap: anywhere;
 }
 </style>
 </head>
@@ -92,92 +98,126 @@ Sign Up
 
 </form>
 
-<p class="switch" id="switchText"
-onclick="toggleMode()">
+<p class="switch" id="switchText">
 Already have an account? Login
 </p>
 
-<p id="message"></p>
+<p id="message" role="status"></p>
 
 </div>
 
 <script>
-
 let isSignup = true;
 
-function toggleMode() {
+const form = document.getElementById("authForm");
+const nameInput = document.getElementById("name");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const submitBtn = document.getElementById("submitBtn");
+const message = document.getElementById("message");
+const switchText = document.getElementById("switchText");
 
+function toggleMode() {
   isSignup = !isSignup;
 
   document.getElementById("heading").innerText =
     isSignup ? "Create Account" : "Login";
 
-  document.getElementById("submitBtn").innerText =
-    isSignup ? "Sign Up" : "Login";
+  submitBtn.innerText = isSignup ? "Sign Up" : "Login";
 
-  document.getElementById("name").style.display =
-    isSignup ? "block" : "none";
+  nameInput.style.display = isSignup ? "block" : "none";
+  nameInput.required = isSignup;
 
-  document.getElementById("name").required = isSignup;
+  passwordInput.minLength = isSignup ? 8 : 1;
 
-  document.getElementById("password").minLength =
-    isSignup ? 8 : 1;
-
-  document.getElementById("switchText").innerText =
-    isSignup
+  switchText.innerText = isSignup
     ? "Already have an account? Login"
     : "Don't have an account? Sign Up";
 
-  document.getElementById("message").innerText = "";
+  message.innerText = "";
+  message.style.color = "#333";
 }
 
-document.getElementById("authForm").addEventListener("submit",
-async function(event) {
+switchText.addEventListener("click", toggleMode);
 
+form.addEventListener("submit", async function(event) {
   event.preventDefault();
 
-  const name = document.getElementById("name").value;
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("password").value;
-  const message = document.getElementById("message");
+  if (submitBtn.disabled) return;
 
-  message.innerText = "Please wait...";
+  const name = nameInput.value.trim();
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+
+  if (isSignup && !name) {
+    message.innerText = "Please enter your full name.";
+    return;
+  }
+
+  if (isSignup && password.length < 8) {
+    message.innerText = "Password must be at least 8 characters.";
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.innerText = "Please wait...";
+  message.style.color = "#333";
+  message.innerText = "Connecting to server...";
 
   try {
+    const endpoint = isSignup ? "/api/signup" : "/api/login";
 
-    const response = await fetch(
-      isSignup ? "/api/signup" : "/api/login",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          name,
-          email,
-          password
-        })
-      }
-    );
+    console.log("Sending request:", endpoint);
 
-    const data = await response.json();
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      credentials: "same-origin",
+      body: JSON.stringify({
+        name,
+        email,
+        password
+      })
+    });
 
-    if (!response.ok) {
-      throw new Error(data.error || "Something went wrong");
+    const responseText = await response.text();
+
+    let data;
+
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      throw new Error(
+        "Server returned an invalid response. HTTP " + response.status
+      );
     }
 
-    message.innerText = data.message;
+    console.log("Server response:", response.status, data);
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || data.message || "Request failed. HTTP " + response.status
+      );
+    }
+
+    message.style.color = "green";
+    message.innerText = data.message || "Success! Redirecting...";
 
     window.location.href = "/dashboard.html";
 
   } catch(error) {
+    console.error("Signup/Login error:", error);
 
-    message.innerText = error.message;
+    message.style.color = "red";
+    message.innerText = error.message || "Unable to connect to server.";
 
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.innerText = isSignup ? "Sign Up" : "Login";
   }
-
 });
-
 </script>
 
 </body>
